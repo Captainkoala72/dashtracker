@@ -223,11 +223,15 @@ function Modal({
   subtitle,
   children,
   onClose,
+  dismissible = true,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   onClose: () => void;
+  /** When false, only the X button (or the form's own buttons) can close it:
+   * clicking outside and pressing Escape do nothing. */
+  dismissible?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -243,10 +247,16 @@ function Modal({
       className="modal"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (dismissible) onClose();
+      }}
+      onClose={(e) => {
+        // Some browsers force-close a dialog after repeated Escape presses.
+        // Keep a non-dismissible form open; otherwise sync app state.
+        if (dismissible) onClose();
+        else if (e.currentTarget.isConnected) e.currentTarget.showModal();
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) {
+        if (dismissible && e.target === e.currentTarget) {
           const r = e.currentTarget.getBoundingClientRect();
           if (
             e.clientX < r.left ||
@@ -362,6 +372,7 @@ function EntryForm({
       onClose={() => {
         if (!busy) onClose();
       }}
+      dismissible={false}
     >
       <form onSubmit={submit}>
         <label>
@@ -593,11 +604,13 @@ function StatCard({
   value: string;
   icon: LucideIcon;
   sub: ReactNode;
-  accent?: boolean;
+  accent?: boolean | "mint";
   children?: ReactNode;
 }) {
   return (
-    <div className={`stat-card ${accent ? "accent" : ""}`}>
+    <div
+      className={`stat-card ${accent ? "accent" : ""} ${accent === "mint" ? "mint" : ""}`}
+    >
       <div className="stat-top">
         <span>{title}</span>
         <span className="stat-icon">
@@ -1767,7 +1780,7 @@ export default function App() {
           )}
           {page === "Overview" && (
             <>
-              <div className="stats-grid">
+              <div className="stats-grid five">
                 <StatCard
                   title="Gross earnings"
                   value={money(sums.revenue)}
@@ -1797,7 +1810,7 @@ export default function App() {
                   }
                 />
                 <StatCard
-                  title="Your real hourly rate"
+                  title="Hourly before tax"
                   value={`${money(sums.netHourly)}`}
                   icon={Gauge}
                   accent
@@ -1805,6 +1818,26 @@ export default function App() {
                     <>
                       <span className="metric-detail">
                         {num(sums.hours)} total shift hours
+                      </span>
+                      <span className="hour-unit">/ hr</span>
+                    </>
+                  }
+                />
+                <StatCard
+                  title="Hourly after tax"
+                  value={
+                    periodTaxValid
+                      ? money(sums.hours ? afterTax / sums.hours : 0)
+                      : "—"
+                  }
+                  icon={ReceiptText}
+                  accent="mint"
+                  sub={
+                    <>
+                      <span className="metric-detail">
+                        {periodTaxValid
+                          ? `${money(taxShare)} est. tax`
+                          : "Tax estimate unavailable"}
                       </span>
                       <span className="hour-unit">/ hr</span>
                     </>

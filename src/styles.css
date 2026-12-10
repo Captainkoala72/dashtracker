@@ -2584,6 +2584,104 @@ footer > span:first-child {
     visibility: hidden;
   }
 }
+/* Overview: five condensed stat cards, including after-tax hourly */
+.stats-grid.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.stats-grid.five .stat-card {
+  padding: 15px 16px 14px;
+}
+.stats-grid.five .stat-value {
+  font-size: 26px;
+  margin: 11px 0 13px;
+}
+.stats-grid.five .hour-unit {
+  top: 59px;
+  right: 16px;
+  font-size: 13px;
+}
+.stat-card.accent.mint {
+  background: linear-gradient(120deg, #19261f, #1b1e1e 80%);
+  border-color: #2e4a3d;
+}
+.accent.mint .stat-icon {
+  color: #7fc4a3;
+}
+.accent.mint .stat-value {
+  color: var(--mint);
+}
+.accent.mint .hour-unit {
+  color: #7fb79c;
+}
+@media (min-width: 1600px) {
+  .stats-grid.five .stat-card {
+    padding: 18px 20px 16px;
+  }
+  .stats-grid.five .stat-value {
+    font-size: 31px;
+    margin: 12px 0 15px;
+  }
+  .stats-grid.five .hour-unit {
+    top: 63px;
+    right: 20px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1250px) {
+  .stats-grid.five {
+    gap: 10px;
+  }
+  .stats-grid.five .stat-card {
+    padding: 13px;
+  }
+  .stats-grid.five .stat-value {
+    font-size: 22px;
+    margin: 10px 0 12px;
+  }
+  .stats-grid.five .hour-unit {
+    top: 54px;
+    right: 13px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 1050px) {
+  .stats-grid.five {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stats-grid.five .stat-card {
+    grid-column: span 2;
+  }
+  .stats-grid.five .stat-card:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .stats-grid.five .stat-value {
+    font-size: 26px;
+  }
+  .stats-grid.five .hour-unit {
+    top: 56px;
+  }
+}
+@media (max-width: 620px) {
+  .stats-grid.five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stats-grid.five .stat-card,
+  .stats-grid.five .stat-card:nth-child(n + 4) {
+    grid-column: auto;
+  }
+  .stats-grid.five .stat-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .stats-grid.five .stat-value {
+    font-size: 24px;
+  }
+  .stats-grid.five .hour-unit {
+    top: 55px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
